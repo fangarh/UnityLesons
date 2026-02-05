@@ -11,23 +11,42 @@ public class UnitView : MonoBehaviour
 
     private void Reset()
     {
-        renderers = GetComponentsInChildren<Renderer>();
+        renderers = GetComponentsInChildren<Renderer>(true);
+    }
+
+    private void Awake()
+    {
+        // Если забыли заполнить renderers в инспекторе — найдём автоматически
+        if (renderers == null || renderers.Length == 0)
+            renderers = GetComponentsInChildren<Renderer>(true);
     }
 
     public void SetSelected(bool selected)
     {
         IsSelected = selected;
+
+        // Если объект уже уничтожается/уничтожен — не трогаем материалы
+        if (!this) return;
+
         ApplyMaterial(selected ? selectedMaterial : normalMaterial);
     }
 
     private void ApplyMaterial(Material mat)
     {
-        if (renderers == null || renderers.Length == 0)
-            renderers = GetComponentsInChildren<Renderer>();
+        if (mat == null) return;
 
-        foreach (var r in renderers)
+        if (renderers == null || renderers.Length == 0)
+            renderers = GetComponentsInChildren<Renderer>(true);
+
+        for (int i = 0; i < renderers.Length; i++)
         {
-            // Важно: material создаёт инстанс, это нормально для MVP
+            var r = renderers[i];
+
+            // Renderer мог быть уничтожен вместе с объектом/ребёнком
+            if (r == null) continue;
+
+            // Для MVP можно использовать material (создаёт инстанс).
+            // Позже заменим на MaterialPropertyBlock для производительности.
             r.material = mat;
         }
     }

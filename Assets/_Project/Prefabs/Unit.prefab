@@ -17,6 +17,8 @@ GameObject:
   - component: {fileID: 3099842613802905161}
   - component: {fileID: -8815319963950989281}
   - component: {fileID: 9217553421246035345}
+  - component: {fileID: 7981604294775475374}
+  - component: {fileID: -4967371287579760922}
   m_Layer: 7
   m_Name: Unit
   m_TagString: Untagged
@@ -178,6 +180,9 @@ MonoBehaviour:
   damage: 12
   range: 2
   attackCooldown: 1
+  ranged: 1
+  projectilePrefab: {fileID: 8654200434769859516, guid: 7ce3b9b8632ed194cb3e3aa7543a4a16, type: 3}
+  projectileSpeed: 18
   hp: 0
 --- !u!114 &9217553421246035345
 MonoBehaviour:
@@ -192,3 +197,31 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Assets._Project.Code.UnitBrain
   aggroRadius: 8
+--- !u!114 &7981604294775475374
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3453243196077258221}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: be4bfed0c55b1cc49a7ee30dc6a3c530, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DamageNumberSpawner
+  combat: {fileID: 0}
+  prefab: {fileID: 2048933570400073020, guid: 0a1bec83bceb2e44686cce86071e2f28, type: 3}
+  offset: {x: 0, y: 2.2, z: 0}
+--- !u!114 &-4967371287579760922
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3453243196077258221}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe3c8885ac52b0742a5e92aa962af6fd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UnitUiBootstrap
+  hpBarPrefab: {fileID: 822494599075438100, guid: a02507d71c15681488ef309007751773, type: 3}

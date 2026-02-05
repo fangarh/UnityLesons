@@ -1,3 +1,4 @@
+using Assets._Project.Code;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -9,7 +10,8 @@ public class SelectionController : MonoBehaviour
 
     [Header("Debug (Scene view gizmos)")]
     [SerializeField] private bool debugDrawRay = true;
-
+    [SerializeField] private bool selectOnlyPlayerTeam = true;
+    [SerializeField] private int playerTeamId = 0;
     public IReadOnlyList<UnitView> Selected => _selected;
 
     private readonly List<UnitView> _selected = new();
@@ -39,7 +41,9 @@ public class SelectionController : MonoBehaviour
     private void TrySelectUnderMouse(bool add)
     {
         if (cam == null) return;
-
+        
+        _selected.RemoveAll(u => u == null);
+        
         Ray ray = cam.ScreenPointToRay(Input.mousePosition);
 
         if (Physics.Raycast(ray, out RaycastHit hit, 1000f, unitMask))
@@ -67,14 +71,27 @@ public class SelectionController : MonoBehaviour
         {
             if (!add) ClearSelection();
         }
+
+        var squad = FindFirstObjectByType<SquadController>();
+        squad?.SetFromSelection(_selected);
     }
 
-    private void ClearSelection()
+    public void ClearSelection()
     {
-        for (int i = 0; i < _selected.Count; i++)
-            _selected[i].SetSelected(false);
+        for (int i = _selected.Count - 1; i >= 0; i--)
+        {
+            UnitView uv = _selected[i];
 
-        _selected.Clear();
+            // Если юнит уже уничтожен — просто убираем из списка
+            if (uv == null)
+            {
+                _selected.RemoveAt(i);
+                continue;
+            }
+
+            uv.SetSelected(false);
+            _selected.RemoveAt(i);
+        }
     }
 
     private void OnDrawGizmos()
@@ -111,5 +128,31 @@ public class SelectionController : MonoBehaviour
             Vector3 origin = cam.transform.position;
             Gizmos.DrawLine(origin, origin + ray.direction * 20f);
         }
+    }
+
+
+    public void AddToSelection(UnitView uv)
+    {
+        if (uv == null) return;
+        if (_selected.Contains(uv)) return;
+
+        // фильтр по своей команде
+        if (selectOnlyPlayerTeam)
+        {
+            var team = uv.GetComponent<Team>();
+            if (team == null || team.teamId != playerTeamId) return;
+        }
+
+        uv.SetSelected(true);
+        _selected.Add(uv);
+    }
+
+    public void RemoveFromSelection(UnitView uv)
+    {
+        if (uv == null) return;
+        if (!_selected.Contains(uv)) return;
+
+        uv.SetSelected(false);
+        _selected.Remove(uv);
     }
 }
